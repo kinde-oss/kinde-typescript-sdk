@@ -28,6 +28,19 @@ describe('AuthorizationCode', () => {
         () => new AuthorizationCode(clientConfig, 'client-secret')
       ).not.toThrowError();
     });
+
+    it('encodes the logout redirect URL so its own query string is kept', () => {
+      const logoutRedirectURL =
+        'https://app-domain.com/signed-out?reason=idle&from=app#top';
+      const client = new AuthorizationCode(
+        { ...clientConfig, logoutRedirectURL },
+        clientSecret
+      );
+      const logoutURL = new URL(client.logoutEndpoint);
+      expect(logoutURL.searchParams.get('redirect')).toBe(logoutRedirectURL);
+      expect(logoutURL.searchParams.has('from')).toBe(false);
+      expect(logoutURL.hash).toBe('');
+    });
   });
 
   describe('createAuthorizationURL()', () => {
